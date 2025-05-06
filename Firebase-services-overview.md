@@ -21,6 +21,11 @@ There exist three production collections as of 2025: `films`, `actors`, and `use
 
 Each collection also has an associated sandbox version (i.e. `films-sandbox`). These allow local testing to proceed in a manner that is separate from the production buckets.
 
+## Cloud Run Functions
+A key service provided by cloud computing providers is the ability to create microservices that can be called upon through web requests. These services take the form of functions, which can be written in any language preferred by the user. These functions are written in a web interface provided by the cloud computing provider and deployed as a web endpoint. Parameters are passed in via GET or POST parameters and their responses take the form of standard HTTP requests.
+
+For the purposes of the film archive, two of these functions have been rolled out. See the dedicated page for more information.
+
 ## Cloud CDN
 Under the umbrella of Network Services, Google Cloud also offers the opportunity to launch a content delivery network, or CDN, for your projects. CDNs are massively helpful as an intermediary between the website and the storage buckets. Costs scale linearly with individual accesses of the storage buckets, and CDNs flatten this curve significantly by caching content. For example, if one were to watch Nightmare Due North, the film file would persist on the CDN itself for a limited amount of time, and reloading the page or accessing the film again would not incur any additional cost.
 
@@ -31,7 +36,17 @@ Authentication is carried out using signed URLs. If you're not familiar with pub
 ### Public key cryptography
 Public key cryptography is a vital part of Internet communication and general security, and it is a quite interesting subject on its own. I won't go too much into the math, but public key/asymmetric cryptography takes advantage of the infeasibility of modern computing systems to solve certain problems in an amount of time that humans will still be on this planet for. Say we took two extremely large prime numbers and multiplied them together—we could then, from this value, derive two numbers that can be used as exponents for our encoded or decoded messages. The result is two keys—one the encryption key, and one the decryption key.
 
+Asymmetric keys can be used for a few purposes, but the main headline is that one of them will be designated the public key and the other the private key. In the context of secure communication, here's how they can be used:
 
+1. Alice wants to send a message to Bob, so she takes Bob's public key, which is available to anyone, and uses it to encrypt her message.
+2. Bob receives Alice's message and decrypts it using his private key. Since he is the only person who should ever have access to the private key, in theory, only he should be able to decrypt and read the message successfully.
+
+In our context, they can be used in reverse to create digital signatures. Digital signatures are used to accomplish two things: authentication (the message came from who it claims to be from) and integrity (the message was not altered en route to the recipient).
+
+1. Alice wants to send a message to Bob. In the simplest implementation of this, she encrypts the message using her private key and attaches it to the message. Note that in this example, the message is being sent in the clear with the encrypted form attached to it as a signature.
+2. When Bob receives the message, he can take the encrypted form of the message and decrypt it using Alice's public key. If the result matches the original message, he knows that only Alice could have possibly created the original signature, and that the original message was not spoofed or changed.
+
+The latter example is what the Cloud CDN authentication process uses to control access to the films in the storage bucket.
 
 # Security rules
 Security rules are a vital and unique element of the Google Firebase ecosystem. Unlike many other cloud services, Firebase's API keys are not considered to be confidential. They are stored in a `.env` file that is shared locally among contributors and passed into database access requests directly in JavaScript. This is considered safe because access control for Firebase services is instead presented in the form of security rules, which can be configured in graphical user interfaces on the Firebase service websites.
