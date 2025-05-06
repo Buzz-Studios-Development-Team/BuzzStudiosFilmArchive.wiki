@@ -34,50 +34,6 @@ Settings for the Cloud CDN can be managed under the Network Services tab, and it
 # Security rules
 Security rules are a vital and unique element of the Google Firebase ecosystem. Unlike many other cloud services, Firebase's API keys are not considered to be confidential. They are stored in a `.env` file that is shared locally among contributors and passed into database access requests directly in JavaScript. This is considered safe because access control for Firebase services is instead presented in the form of security rules, which can be configured in graphical user interfaces on the Firebase service websites.
 
-This is most relevant for the Firestore database, which should only be written to by authorized users. Below is an example set of security rules for the `films` collection.
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /films/{film} {
-      allow read: if true;
-      allow update: if request.auth != null && request.auth.token.email_verified && exists(/databases/$(database)/documents/users/$(request.auth.token.email)); 
-      allow create: if request.auth != null && request.auth.token.email_verified && exists(/databases/$(database)/documents/users/$(request.auth.token.email));
-      allow delete: if false;
-  }
-}
-``` 
-This may look a little overwhelming at first, but here's the rundown:
-1. Film metadata is considered public information. Thus, anybody can read it, authenticated or not.
-2. Only users authorized via the `users` collection should have the ability to change existing data in the `films` collection. Database requests in JavaScript allow an object containing information about whether the active user has been authenticated to be passed in. Thus, we can check to see if a valid authentication has taken place for this request. We first check to see if any authentication has taken place at all, as well as whether this authentication resulted from an email link verification. However, do note that anybody can authenticate themselves using a passwordless login request, but only those listed in the `users` collection are considered to be genuine users. We then ensure that this user's email is contained as a record in the `users` collection. This line must evaluate `true` for the request to be fulfilled.
-3. The same rule applies to creating new data. Only authenticated users who have been granted the proper permissions can add new films.
-4. As a temporary safeguard, all deletions are rejected. A film can be removed from display by changing its semester to `Do Not Show`.
-
-Here's another example:
-```
-match /users/{user} {
-    allow read: if request.auth != null && request.auth.token.email_verified;
-    allow create: if isRole(request.auth.token.email, "admin");
-    allow create: if isRole(request.auth.token.email, "exec") && request.resource.data.role == "curator";
-    allow delete: if isRole(request.auth.token.email, "admin") && resource.data.email != request.auth.token.email;
-    allow delete: if isRole(request.auth.token.email, "exec") && resource.data.email != request.auth.token.email && resource.data.role == "curator";
-}
-
-function isRole(uid, role) {
-    return exists(/databases/$(database)/documents/users/$(uid)) && get(/databases/$(database)/documents/users/$(uid)).data.role == role;
-}
-```
-Helper functions can be defined in security rules for simplification purposes. This block defines who may modify the `users` collection.
-
-1. User information is only relevant to those using the admin page. Thus, it should only be readable by those with a proper authentication and a verified email. (Suggestion: Tighten this so only genuine users can read this information. Otherwise, this could present a security vulnerability.)
-2. Anybody with the admin role can create a user.
-3. Those with the exec role can only create curators.
-4. Admins can delete any user except themselves.
-5. Execs can delete any curators, but not other execs or themselves.
-
-These rules are only as good as their robustness against creative attacks, so make sure to cover all bases!
-
 # Existing cloud functions
 Two cloud functions have been deployed for the purposes of the film archive.
 
