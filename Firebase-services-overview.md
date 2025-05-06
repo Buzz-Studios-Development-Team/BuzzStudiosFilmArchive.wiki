@@ -31,23 +31,6 @@ Under the umbrella of Network Services, Google Cloud also offers the opportunity
 
 Settings for the Cloud CDN can be managed under the Network Services tab, and its IP address can be found under "Load balancing." This IP address has been configured in DNS to be associated with the subdomain `cdn.buzzstudios.org`. Visiting this URL is not particularly useful, as you will not have the proper permissions on your own to access any content. The authentication process will be described in more detail on a separate page. Any time that the website loads a film file, a thumbnail, a script, etc, it is accessed through the CDN and not from the storage bucket itself.
 
-Authentication is carried out using signed URLs. If you're not familiar with public key cryptography, here's a quick rundown.
-
-### Public key cryptography
-Public key cryptography is a vital part of Internet communication and general security, and it is a quite interesting subject on its own. I won't go too much into the math, but public key/asymmetric cryptography takes advantage of the infeasibility of modern computing systems to solve certain problems in an amount of time that humans will still be on this planet for. Say we took two extremely large prime numbers and multiplied them together—we could then, from this value, derive two numbers that can be used as exponents for our encoded or decoded messages. The result is two keys—one the encryption key, and one the decryption key.
-
-Asymmetric keys can be used for a few purposes, but the main headline is that one of them will be designated the public key and the other the private key. In the context of secure communication, here's how they can be used:
-
-1. Alice wants to send a message to Bob, so she takes Bob's public key, which is available to anyone, and uses it to encrypt her message.
-2. Bob receives Alice's message and decrypts it using his private key. Since he is the only person who should ever have access to the private key, in theory, only he should be able to decrypt and read the message successfully.
-
-In our context, they can be used in reverse to create digital signatures. Digital signatures are used to accomplish two things: authentication (the message came from who it claims to be from) and integrity (the message was not altered en route to the recipient).
-
-1. Alice wants to send a message to Bob. In the simplest implementation of this, she encrypts the message using her private key and attaches it to the message. Note that in this example, the message is being sent in the clear with the encrypted form attached to it as a signature.
-2. When Bob receives the message, he can take the encrypted form of the message and decrypt it using Alice's public key. If the result matches the original message, he knows that only Alice could have possibly created the original signature, and that the original message was not spoofed or changed.
-
-The latter example is what the Cloud CDN authentication process uses to control access to the films in the storage bucket.
-
 # Security rules
 Security rules are a vital and unique element of the Google Firebase ecosystem. Unlike many other cloud services, Firebase's API keys are not considered to be confidential. They are stored in a `.env` file that is shared locally among contributors and passed into database access requests directly in JavaScript. This is considered safe because access control for Firebase services is instead presented in the form of security rules, which can be configured in graphical user interfaces on the Firebase service websites.
 
@@ -94,3 +77,41 @@ Helper functions can be defined in security rules for simplification purposes. T
 5. Execs can delete any curators, but not other execs or themselves.
 
 These rules are only as good as their robustness against creative attacks, so make sure to cover all bases!
+
+# Existing cloud functions
+Two cloud functions have been deployed for the purposes of the film archive.
+
+## request-film
+`request-film` is very heavily used by the film archive, and it is a fundamental step in the process of authenticating and retrieving a film. This function expects three arguments to be passed in, either in the URL arguments or in the body of a POST request:
+
+* `title`: The title of a film whose associated file is being requested. This can include the video file, thumbnail, script, or captions.
+* `film`: The name of the file we're requesting, such as `geiger.mp4`.
+* `code`: The hash of the access code that the user typed in, if applicable.
+
+The Cloud Run function has the ability to access our Firestore collection. It does so and checks to see if the film we're requesting has an access code. It will then use the bcrypt library to see if the provided hash matches the hash of the true access code that Firestore has stored. If the film is access-restricted and the passwords don't match, we reject the request.
+
+Otherwise, we continue on and set an expiration time by adding 60 minutes to the current date and time. We then subtract the date and time of the start of the Unix epoch (January 1, 1970 at 12:00:00 AM) and turn the result into a Unix timestamp. Our Cloud CDN has been configured to use a secret signing key that we've named `july2023`. The signing key is stored as an environment variable in this cloud function, and our Cloud CDN also has access to it.
+
+The function then forms a complete URL for the CDN, which includes the expiration timestamp and the key name as GET parameters.
+`https://cdn.buzzstudios.org/geiger.mp4?Expires=1234567890&KeyName=july2023`
+
+Finally, we create a message authentication code by hashing the URL using the signing key. This produces a short digital signature that represents the authentic and unmodified form of our request URL. This signature is then appended to the URL itself as an additional parameter.
+`https://cdn.buzzstudios.org/geiger.mp4?Expires=1234567890&KeyName=july2023&Signature=84c29un2983nycrnr1`
+
+The cloud function will return this signed URL to the film archive, which will then load this URL into an HTML video player in order to serve the video content. When this request is made to the CDN, it will first remove the signature parameter from the URL, and then it will take the `july2023` and produce a hash of the rest of the URL. If the message has been untampered with, the same signature should result, and access can then be granted. This process is provided as a service by Google Cloud.
+
+### What's hashing?
+Hashing is a process that allows data to be turned into a constant-length, consistently-appearing digest that serves as a signature for the data. The key points of a hash are that:
+
+* Messages of any length are converted into a string of data that is always the same length. For example, certain hashing algorithms will always generate a hash value that is 128 bits long, no matter how long or short the input is.
+* Since there are many, many more possible messages than possible hashes, we expect there to be collisions (messages that convert to the same hash). However, it should be computationally infeasible to find two messages that result in the same hash, or to reverse the hash function.
+* Since hashes theoretically cannot be reversed, we should not store plaintext passwords in databases. Instead, we should store their hashes, so that we can simply hash a user input and see if that matches the stored hash.
+
+**Example:** I set my password to be "kidnamedfinger." The hash of "kidnamedfinger" is 892huoisldkjf3l2k. The website stores 892huoisldkjf3l2k as my password in its database. When I type "kidnamedfinger" again, it should always result in 892huoisldkjf3l2k again, which allows the website to verify me. It would take an unmanageable amount of computing power to figure out that 892huoisldkjf3l2k becomes "kidnamedfinger," especially because a great many plaintext inputs that are unrelated to each other will always result in 892huoisldkjf3l2k.
+
+Some hash functions will use a key as an input, which allows the output to be varied in a manner predictable by the proper parties. This enables us to use HMACs, or hash-based message authentication codes. These codes are used to sign messages that are being exchanged between trusted parties, such as between our Cloud Run function and our Cloud CDN. This is a symmetric key, meaning that both parties have been pre-configured to use the same key for encryption and verification.
+
+The idea behind a message authentication code is that we want to add a little bit of data to a message that can prove two things: the message was sent by who it claims to be sent by, and it was not modified (say, by a man in the middle) on the way to the recipient. The reason this works with HMACs is because:
+
+* Only our trusted parties should have the symmetric key. Thus, nobody else would be able to produce the same hashes, because they do not have the key. This is most relevant for access-restricted films, as our cloud function makes the decision to grant access or not based on the verification of the password. This is authentication.
+* If the message itself (in this case, the URL contents) are changed in transit, the message will not hash to the same value upon arrival. For example, let's say that I generated a link to Geiger using our cloud function, and I then changed the URL to request John's Blender instead. The URL would no longer work. This is integrity.
