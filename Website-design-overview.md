@@ -1,0 +1,38 @@
+The Buzz Studios Film Archive website comprises the vast majority of the software work involved with this project. It was originally created using create-react-app, which generates a minimal ReactJS project.
+
+### Unfamiliar with React?
+React is a web framework that is used to create reusable components, which essentially encapsulate HTML/CSS/JavaScript snippets into reusable tags (much like object-oriented programming). These are extremely useful for websites such as the film archive, where a single element of the page may need to be dynamically repeated a number of times with different input parameters (for example, the tiles that appear on the film selection page).
+
+Being a JavaScript library, packages are managed through the Node Package Manager, or npm. This will be one of the command-line interfaces necessary to have in order to be able to build and run the project locally. The other is the Google Firebase CLI, which will be described later.
+
+### Page structure and routing
+You may notice that the file structure of the website project does not contain any `.html` files. This is because React projects are entirely encapsulated in a component structure. The file named `App.js` simply serves to ascertain the user's intended destination and render only the components relevant to that destination. This is accomplished using the `react-router-dom` package.
+
+```
+const App = () => {
+return (
+    <>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<HomePage />}/>
+            <Route path="/:id" element={<WatchPage />}/>
+            <Route path="/admin" element={<AdminLogin />}/>
+            <Route path="/myfilms" element={<AdminPage />}/>
+          </Routes>
+        </BrowserRouter>
+    </>
+  )
+};
+
+export default App;
+```
+
+This code snippet defines a very simple component, which is defined in a dedicated file `App.js`. Components can be class-based or function-based, though the vast majority of existing components in the project are function-based. All this means is that the component will "return" a snippet of HTML that can be dynamically updated according to state, which is very important in other components in the project. This component simply uses the BrowserRouter component to define four possible routes.
+
+1. When the user accesses the website with no page routing information (that is, simply `films.buzzstudios.org`), the App component will render the HomePage component, which defines the entire contents of the film selection page.
+
+2. When the user accesses `films.buzzstudios.org/admin`, the AdminLogin component will be rendered. This page simply prompts the user for an email address to send a one-time login link to.
+
+3. When the user access `films.buzzstudios.org/myfilms`, the AdminPage component will be rendered. This page is the GUI that allows curators and officers to modify information on the website and add new films. It will only work when authenticated, which must be done using a link received from the AdminLogin page.
+
+4. Any other URL suffix will be assumed to be referring to a film listing. The colon operator indicates that the suffix is to be treated as a variable. When the WatchPage component is rendered, it is able to access the contents of the `id` variable in order to determine which film to display. If the film does not exist, a joke "404" film will be loaded instead.
