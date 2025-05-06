@@ -36,3 +36,31 @@ This code snippet defines a very simple component, which is defined in a dedicat
 3. When the user access `films.buzzstudios.org/myfilms`, the AdminPage component will be rendered. This page is the GUI that allows curators and officers to modify information on the website and add new films. It will only work when authenticated, which must be done using a link received from the AdminLogin page.
 
 4. Any other URL suffix will be assumed to be referring to a film listing. The colon operator indicates that the suffix is to be treated as a variable. When the WatchPage component is rendered, it is able to access the contents of the `id` variable in order to determine which film to display. If the film does not exist, a joke "404" film will be loaded instead.
+
+### Component hierarchy
+The most well-organized React projects take full advantage of the modularity of components. At the end of the day, a React project is simply the sum of a great many components that make up even bigger components. Treating the project with this in mind, considering any element that may appear multiple times (or even simply represent a well-defined purpose) should be made its own component, will maximize maintainability.
+
+Here is a breakdown of some of the components that currently exist as an example of this. Keep in mind that components almost always contain other components, and components can also have information passed into them dynamically in the form of props.
+
+```
+<HomePage>
+--> <BuzzHeader>
+--> <IntroStatement>
+--> <FilterTools>
+--> <Film>
+
+<WatchPage> (this one needs work)
+--> <BuzzHeader>
+--> <Film>
+
+<AdminPage>
+--> <BuzzHeader>
+--> <ErrorDialog>
+--> <AdminControls>
+   --> <ManageActors>
+   --> <UserManager>
+   --> <InitDetailsTab>
+   --> <VideoUploadTab>
+   --> <ThumbnailUploadTab>
+   --> *etc.*
+```
