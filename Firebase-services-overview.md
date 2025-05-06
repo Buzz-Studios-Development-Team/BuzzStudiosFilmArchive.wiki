@@ -21,6 +21,18 @@ There exist three production collections as of 2025: `films`, `actors`, and `use
 
 Each collection also has an associated sandbox version (i.e. `films-sandbox`). These allow local testing to proceed in a manner that is separate from the production buckets.
 
+## Cloud CDN
+Under the umbrella of Network Services, Google Cloud also offers the opportunity to launch a content delivery network, or CDN, for your projects. CDNs are massively helpful as an intermediary between the website and the storage buckets. Costs scale linearly with individual accesses of the storage buckets, and CDNs flatten this curve significantly by caching content. For example, if one were to watch Nightmare Due North, the film file would persist on the CDN itself for a limited amount of time, and reloading the page or accessing the film again would not incur any additional cost.
+
+Settings for the Cloud CDN can be managed under the Network Services tab, and its IP address can be found under "Load balancing." This IP address has been configured in DNS to be associated with the subdomain `cdn.buzzstudios.org`. Visiting this URL is not particularly useful, as you will not have the proper permissions on your own to access any content. The authentication process will be described in more detail on a separate page. Any time that the website loads a film file, a thumbnail, a script, etc, it is accessed through the CDN and not from the storage bucket itself.
+
+Authentication is carried out using signed URLs. If you're not familiar with public key cryptography, here's a quick rundown.
+
+### Public key cryptography
+Public key cryptography is a vital part of Internet communication and general security, and it is a quite interesting subject on its own. I won't go too much into the math, but public key/asymmetric cryptography takes advantage of the infeasibility of modern computing systems to solve certain problems in an amount of time that humans will still be on this planet for. Say we took two extremely large prime numbers and multiplied them together—we could then, from this value, derive two numbers that can be used as exponents for our encoded or decoded messages. The result is two keys—one the encryption key, and one the decryption key.
+
+
+
 # Security rules
 Security rules are a vital and unique element of the Google Firebase ecosystem. Unlike many other cloud services, Firebase's API keys are not considered to be confidential. They are stored in a `.env` file that is shared locally among contributors and passed into database access requests directly in JavaScript. This is considered safe because access control for Firebase services is instead presented in the form of security rules, which can be configured in graphical user interfaces on the Firebase service websites.
 
