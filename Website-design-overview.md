@@ -1,6 +1,6 @@
 The Buzz Studios Film Archive website comprises the vast majority of the software work involved with this project. It was originally created using create-react-app, which generates a minimal ReactJS project.
 
-### Unfamiliar with React?
+# React
 React is a web framework that is used to create reusable components, which essentially encapsulate HTML/CSS/JavaScript snippets into reusable tags (much like object-oriented programming). These are extremely useful for websites such as the film archive, where a single element of the page may need to be dynamically repeated a number of times with different input parameters (for example, the tiles that appear on the film selection page).
 
 Being a JavaScript library, packages are managed through the Node Package Manager, or npm. This will be one of the command-line interfaces necessary to have in order to be able to build and run the project locally. The other is the Google Firebase CLI, which will be described later.
@@ -63,4 +63,17 @@ Here is a breakdown of some of the components that currently exist as an example
    --> <VideoUploadTab>
    --> <ThumbnailUploadTab>
    --> etc.
+```
+
+# Firebase
+Google Firebase is a subunit of Google Cloud, which is the cloud computing service provided by Google. For those unfamiliar with cloud computing, it is essentially the result of a long process in which software enterprises have pivoted from hosting and maintaining their own servers to renting space on massive server farms hosted by some of the largest companies in the world. There are pros and cons to this—such a thing is in most cases much cheaper than the overhead of hiring dedicated IT/server professionals to maintain in-house systems. Much of the infrastructure necessary to host this website is already offered by Google and Amazon for a variable monthly fee, and thus it provides a significant amount of convenience for a project maintained by busy college students. Minor benefits include the certification necessary for secure HTTPS communication, as well as basic guarantees of security.
+
+You can read more about the Firebase services used by the Film Archive on the dedicated page.
+
+### How Firebase is integrated into the codebase
+The Firebase CLI (command-line interface) allows for existing web projects to be associated with Firebase projects created in the online interface (associated with individual Google accounts) and synchronized, much like GitHub. Once new changes to the website are tested and approved, they can be pushed to the production website using the following commands:
+
+```
+npm run build
+firebase deploy
 ```
