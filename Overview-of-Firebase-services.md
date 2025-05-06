@@ -34,6 +34,12 @@ Settings for the Cloud CDN can be managed under the Network Services tab, and it
 # Security rules
 Security rules are a vital and unique element of the Google Firebase ecosystem. Unlike many other cloud services, Firebase's API keys are not considered to be confidential. They are stored in a `.env` file that is shared locally among contributors and passed into database access requests directly in JavaScript. This is considered safe because access control for Firebase services is instead presented in the form of security rules, which can be configured in graphical user interfaces on the Firebase service websites.
 
+Security rules should be designed carefully to minimize data and access vulnerabilities. The existing rules can be found through the Firestore interface in a browser. Examples of the policies that these rules can implement include:
+
+* Allowing public access to film metadata
+* Limiting the types of users that each user role can create or revoke
+* Ensuring that only verified, allowed users can change film information
+
 # Existing cloud functions
 Two cloud functions have been deployed for the purposes of the film archive.
 
