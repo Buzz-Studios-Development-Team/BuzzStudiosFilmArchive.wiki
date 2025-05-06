@@ -62,5 +62,5 @@ Here is a breakdown of some of the components that currently exist as an example
    --> <InitDetailsTab>
    --> <VideoUploadTab>
    --> <ThumbnailUploadTab>
-   --> *etc.*
+   --> etc.
 ```
