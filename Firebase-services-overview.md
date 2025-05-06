@@ -101,7 +101,7 @@ Finally, we create a message authentication code by hashing the URL using the si
 The cloud function will return this signed URL to the film archive, which will then load this URL into an HTML video player in order to serve the video content. When this request is made to the CDN, it will first remove the signature parameter from the URL, and then it will take the `july2023` and produce a hash of the rest of the URL. If the message has been untampered with, the same signature should result, and access can then be granted. This process is provided as a service by Google Cloud.
 
 ### What's hashing?
-Hashing is a process that allows data to be turned into a constant-length, consistently-appearing digest that serves as a signature for the data. The key points of a hash are that:
+Hashing is a process that allows data to be turned into a constant-length digest that serves as a signature for the data. The key points of a hash are that:
 
 * Messages of any length are converted into a string of data that is always the same length. For example, certain hashing algorithms will always generate a hash value that is 128 bits long, no matter how long or short the input is.
 * Since there are many, many more possible messages than possible hashes, we expect there to be collisions (messages that convert to the same hash). However, it should be computationally infeasible to find two messages that result in the same hash, or to reverse the hash function.
