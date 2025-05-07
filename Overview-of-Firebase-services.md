@@ -40,6 +40,12 @@ Security rules should be designed carefully to minimize data and access vulnerab
 * Limiting the types of users that each user role can create or revoke
 * Ensuring that only verified, allowed users can change film information
 
+The syntax of a set of security rules is as follows.
+`match /collection/{item} {}` This block defines a set of rules for a given collection, with `item` representing the document at hand.
+`allow read: if [condition]`
+`allow read: if [condition]`
+`allow read: if [condition]`
+
 # Existing cloud functions
 Two cloud functions have been deployed for the purposes of the film archive.
 
