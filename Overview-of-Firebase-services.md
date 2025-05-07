@@ -43,8 +43,17 @@ Security rules should be designed carefully to minimize data and access vulnerab
 The syntax of a set of security rules is as follows.
 `match /collection/{item} {}` This block defines a set of rules for a given collection, with `item` representing the document at hand.
 `allow read: if [condition]`
-`allow read: if [condition]`
-`allow read: if [condition]`
+`allow update: if [condition]`
+`allow create: if [condition]`
+`allow delete: if [condition]`
+
+By adding boolean statements, access to the database can be controlled. Note that multiple of the same rule type can exist, and they will be ORed together to decide the result. Some factors that are commonplace:
+
+1. Allowing general access to public information
+2. Checking if the request contains a Firebase authentication object
+3. Checking if the authentication was received through an email link
+4. Checking whether the authenticated user has the proper permissions
+5. Outright denying delete actions no matter what
 
 # Existing cloud functions
 Two cloud functions have been deployed for the purposes of the film archive.
@@ -52,34 +61,44 @@ Two cloud functions have been deployed for the purposes of the film archive.
 ## request-film
 `request-film` is very heavily used by the film archive, and it is a fundamental step in the process of authenticating and retrieving a film. This function expects three arguments to be passed in, either in the URL arguments or in the body of a POST request:
 
-* `title`: The title of a film whose associated file is being requested. This can include the video file, thumbnail, script, or captions.
+* `title`: The title of a film whose associated file is being requested. This can include the video file, script, or captions.
 * `film`: The name of the file we're requesting, such as `geiger.mp4`.
 * `code`: The hash of the access code that the user typed in, if applicable.
 
-The Cloud Run function has the ability to access our Firestore collection. It does so and checks to see if the film we're requesting has an access code. It will then use the bcrypt library to see if the provided hash matches the hash of the true access code that Firestore has stored. If the film is access-restricted and the passwords don't match, we reject the request.
+`request-film`'s job is to create an authenticated CDN link that can be used to load film files or other data. The link will work for a period of one hour after being generated. These links can be fed as source URLs to HTML5 video players.
 
-Otherwise, we continue on and set an expiration time by adding 60 minutes to the current date and time. We then subtract the date and time of the start of the Unix epoch (January 1, 1970 at 12:00:00 AM) and turn the result into a Unix timestamp. Our Cloud CDN has been configured to use a secret signing key that we've named `july2023`. The signing key is stored as an environment variable in this cloud function, and our Cloud CDN also has access to it.
+**Note:** If you're not familiar with symmetric encryption or message authentication codes, please read the sub-section below.
 
-The function then forms a complete URL for the CDN, which includes the expiration timestamp and the key name as GET parameters.
-`https://cdn.buzzstudios.org/geiger.mp4?Expires=1234567890&KeyName=july2023`
+The following process is applied to any storage bucket file that is being requested, whether a video file, script, or caption track.
+1. Connect to Firestore and query the films collection for the matching title.
+2. If the film is access-restricted, retrieve the hash of the access code from Firestore and verify it against the user's input. If they do not match, reject the request. (If you're not familiar with hashing, please read below.)
+3. Calculate the current Unix timestamp and add one hour. This is the expiration time for the link being generated. A Unix timestamp is an integer number of seconds elapsed since 12:00:00 AM on January 1, 1970. (`request-film` may break on January 19, 2038, unless it is updated to use 64-bit timestamps instead.)
+4. A URL to cdn.buzzstudios.org is formed using the expiration time and key name (`july2023`) as parameters.
 
-Finally, we create a message authentication code by hashing the URL using the signing key. This produces a short digital signature that represents the authentic and unmodified form of our request URL. This signature is then appended to the URL itself as an additional parameter.
-`https://cdn.buzzstudios.org/geiger.mp4?Expires=1234567890&KeyName=july2023&Signature=84c29un2983nycrnr1`
+**Example:** `https://cdn.buzzstudios.org/LunaLlena.mp4?**Expires**=123456789&**KeyName**=july2023`
 
-The cloud function will return this signed URL to the film archive, which will then load this URL into an HTML video player in order to serve the video content. When this request is made to the CDN, it will first remove the signature parameter from the URL, and then it will take the `july2023` and produce a hash of the rest of the URL. If the message has been untampered with, the same signature should result, and access can then be granted. This process is provided as a service by Google Cloud.
+5. Using the pre-configured `july2023` signing key environment variable, `request-film` produces a keyed hash digest of the above URL. This is done using the hmac and hashlib libraries.
+6. The signature is appended to the end of the URL as an additional parameter. The final result is:
 
-### What's hashing?
-Hashing is a process that allows data to be turned into a constant-length digest that serves as a signature for the data. The key points of a hash are that:
+**Example:** `https://cdn.buzzstudios.org/LunaLlena.mp4?Expires=123456789&KeyName=july2023&**Signature**=a1b2c3d4e5f6g7h8`
 
-* Messages of any length are converted into a string of data that is always the same length. For example, certain hashing algorithms will always generate a hash value that is 128 bits long, no matter how long or short the input is.
-* Since there are many, many more possible messages than possible hashes, we expect there to be collisions (messages that convert to the same hash). However, it should be computationally infeasible to find two messages that result in the same hash, or to reverse the hash function.
-* Since hashes theoretically cannot be reversed, we should not store plaintext passwords in databases. Instead, we should store their hashes, so that we can simply hash a user input and see if that matches the stored hash.
+7. This signature is returned as a field called `url` as an HTTP response. The film archive can now use this link to access the requested resources for the next hour.
 
-**Example:** I set my password to be "kidnamedfinger." The hash of "kidnamedfinger" is 892huoisldkjf3l2k. The website stores 892huoisldkjf3l2k as my password in its database. When I type "kidnamedfinger" again, hashing my input should always result in 892huoisldkjf3l2k again, which allows the website to verify me. It would take an unmanageable amount of computing power to figure out that 892huoisldkjf3l2k becomes "kidnamedfinger," especially because a great many plaintext inputs that are unrelated to each other will always result in 892huoisldkjf3l2k.
+The direct link to this cloud function is here: `https://us-east1-buzz-studios-7f814.cloudfunctions.net/request-film`. Note that the three required parameters can be provided as part of a GET request or a POST request. (A GET request supplies the parameters directly through the URL, such as ?name=value&name2=value2).
 
-Some hash functions will use a key as an input, which allows the output to be varied in a manner predictable by the proper parties. This enables us to use HMACs, or hash-based message authentication codes. These codes are used to sign messages that are being exchanged between trusted parties, such as between our Cloud Run function and our Cloud CDN. This is a symmetric key, meaning that both parties have been pre-configured to use the same key for encryption and verification.
+Fortunately for us, the Cloud CDN service takes care of all signature verification on its end, so our job is primarily to generate that signed link.
 
-The idea behind a message authentication code is that we want to add a little bit of data to a message that can prove two things: the message was sent by who it claims to be sent by, and it was not modified (say, by a man in the middle) on the way to the recipient. The reason this works with HMACs is because:
+# Security and cryptography involved
+If you're not familiar with some of the security and cryptography concepts that have been mentioned so far, here's a breakdown of everything relevant to the film archive.
 
-* Only our trusted parties should have the symmetric key. Thus, nobody else would be able to produce the same hashes, because they do not have the key. This is most relevant for access-restricted films, as our cloud function makes the decision to grant access or not based on the verification of the password. This is authentication.
-* If the message itself (in this case, the URL contents) are changed in transit, the message will not hash to the same value upon arrival. For example, let's say that I generated a link to Geiger using our cloud function, and I then changed the URL to request John's Blender instead. The URL would no longer work. This is integrity.
+## Hashing
+Hashing is the process by which a piece of data is converted into a fixed-length "digest" that represents the original information. A key property of a hash is that the same piece of data will always result in the same hash—there is no randomness involved. However, this does not mean they are not secure—the security of a hash is derived from the fact that the space of possible hash values is orders of magnitude smaller than the space of possible inputs. For example, I can take information of any length, and passing it through a hash function will always produce a string of data that is 128 bits long (in the case of MD5).
+
+When designing a hash function, some of the key goals involve ensuring that it is computationally difficult to determine the input message that resulted in a given hash, that is is computationally difficult to find a message whose hash matches a given other message's hash (target-collision resistance), and that it is computationally difficult to find any two messages that produce the same hash (this is called collision resistance, and it is considered the strongest).
+
+Why is it relevant for us? Two reasons.
+1. Imagine if you signed up for an account on a website and they stored your password in plaintext in their database, or even as an encrypted value. What happens when that database gets leaked? We should ensure that the password values stored in databases can only be used for comparison purposes—that is, when the user types their password into a login screen. 
+
+Let's say that your password were "kidnamedfinger," and that the hash value of "kidnamedfinger" using the hash function of our choice were 1a2b3c4d5e6f. Since there are so many more messages than possible hashes, that hash could be referring to a great many different inputs that would produce the same value. With a well-designed hash function, this value is useless if I wanted to break your password with it.
+
+However, let's say you've typed "kidnamedfinger" into the password field of the login screen. Since the same input always results in the same hash, all the website has to do to verify you is to hash your input and compare it to what's in the database. If it matches, that means your password was correct (the likelihood of accidentally typing in a colliding message is outrageously low, and basically guaranteed not to happen). And, if that hash gets stolen, nobody can do anything malicious with it (to an extent).
