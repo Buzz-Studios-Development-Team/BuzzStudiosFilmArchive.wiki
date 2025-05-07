@@ -75,12 +75,12 @@ The following process is applied to any storage bucket file that is being reques
 3. Calculate the current Unix timestamp and add one hour. This is the expiration time for the link being generated. A Unix timestamp is an integer number of seconds elapsed since 12:00:00 AM on January 1, 1970. (`request-film` may break on January 19, 2038, unless it is updated to use 64-bit timestamps instead.)
 4. A URL to cdn.buzzstudios.org is formed using the expiration time and key name (`july2023`) as parameters.
 
-**Example:** `https://cdn.buzzstudios.org/LunaLlena.mp4?**Expires**=123456789&**KeyName**=july2023`
+**Example:** `https://cdn.buzzstudios.org/LunaLlena.mp4?Expires=123456789&KeyName=july2023`
 
 5. Using the pre-configured `july2023` signing key environment variable, `request-film` produces a keyed hash digest of the above URL. This is done using the hmac and hashlib libraries.
 6. The signature is appended to the end of the URL as an additional parameter. The final result is:
 
-**Example:** `https://cdn.buzzstudios.org/LunaLlena.mp4?Expires=123456789&KeyName=july2023&**Signature**=a1b2c3d4e5f6g7h8`
+**Example:** `https://cdn.buzzstudios.org/LunaLlena.mp4?Expires=123456789&KeyName=july2023&Signature=a1b2c3d4e5f6g7h8`
 
 7. This signature is returned as a field called `url` as an HTTP response. The film archive can now use this link to access the requested resources for the next hour.
 
