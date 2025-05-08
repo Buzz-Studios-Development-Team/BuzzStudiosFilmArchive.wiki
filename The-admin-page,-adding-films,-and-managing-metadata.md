@@ -27,8 +27,8 @@ When you're adding a new film, you'll need to choose a one-word ID. This will be
 
 For longer films, you may consider acronyms/initialisms, or removing unnecessary words.
 
-**Example:** "A Man in a Park on a Thursday Afternoon" becomes "maninapark"
-**Example:** "The Rules of Improv" becomes "rulesofimprov"
+**Example:** "A Man in a Park on a Thursday Afternoon" becomes "maninapark"\
+**Example:** "The Rules of Improv" becomes "rulesofimprov"\
 **Example:** "For The Man Who Has One More Thing" becomes "ftmwhomt"
 
 Keep in mind that directors will be sharing these URLs for their marketing and portfolio purposes, so make sure it isn't too daunting or overwhelming.
