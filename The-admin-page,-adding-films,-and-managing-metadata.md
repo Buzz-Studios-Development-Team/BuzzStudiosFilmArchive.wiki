@@ -44,7 +44,7 @@ The initial film details page is where you'll enter the most important informati
 
 The "Semester Produced" field will accept values of any year from 2001 or later, prefixed by either Spring, Summer, or Fall. There shouldn't be any need to enter values that don't match this pattern.
 
-Make sure that the director's name is formatted exactly the same as it is for their other films if they're a returner. There's no dedicated record for directors like there are for actors, which means their names must match exactly for their other films to appear on their watch pages. There should be no mispellings, preferred conventions (such as eliminating last names or including a middle initial) should be followed, and name changes should be applied to every film made by a specific person.
+Make sure that the director's name is formatted exactly the same as it is for their other films if they're a returner. There's no dedicated record for directors like there are for actors, which means their names must match exactly for their other films to appear on their watch pages. There should be no misspellings, preferred conventions (such as eliminating last names or including a middle initial) should be followed, and name changes should be applied to every film made by a specific person.
 
 The "stars" field is not linked to the cast editor you'll find a few steps down in the process. It'll be up to your discretion how many actors should receive high-enough billing to be mentioned there. The average film will have three obvious choices for who should be listed as "stars," while others may have two or even one. Ensemble casts are trickier, but for those you can usually just mention the protagonist and leave the rest for the full cast list later.
 
