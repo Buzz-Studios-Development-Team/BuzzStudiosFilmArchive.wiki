@@ -41,11 +41,13 @@ Security rules should be designed carefully to minimize data and access vulnerab
 * Ensuring that only verified, allowed users can change film information
 
 The syntax of a set of security rules is as follows.\
-`match /collection/{item} {}` This block defines a set of rules for a given collection, with `item` representing the document at hand.\
+`match /collection/{item} { }`\ 
+This block defines a set of rules for a given collection, with `item` representing the document at hand.
+
 `allow read: if [condition]`\
 `allow update: if [condition]`\
 `allow create: if [condition]`\
-`allow delete: if [condition]`\
+`allow delete: if [condition]`
 
 By adding boolean statements, access to the database can be controlled. Note that multiple of the same rule type can exist, and they will be ORed together to decide the result. Some factors that are commonplace:
 
