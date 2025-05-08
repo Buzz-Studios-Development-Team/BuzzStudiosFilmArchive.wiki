@@ -128,7 +128,7 @@ In the case of our specific implementation, our CDN and `request-film` are each 
 
 Since we've manually shared this key with both parties in the process, and presumably the key has not been leaked anywhere, we can be confident that a valid digital signature produced using the `july2023` key could only have come from `request-film`. This can only be the case if we use a keyed hash.
 
-## Message integrity
+### Message integrity
 
 The other element of security we look to achieve using a digital signature is integrity. A digital signature is created by taking the intended message (in this case, just the link to the film file we're sending back to the archive) and taking its hash using our symmetric key. This will produce a short string of data that essentially represents the exact state of that link. Changing the link at all would have produced a different hash, but hashing the same link using the same key will always produce the same hash.
 
