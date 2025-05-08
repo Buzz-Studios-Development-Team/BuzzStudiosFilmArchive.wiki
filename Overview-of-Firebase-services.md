@@ -114,8 +114,8 @@ While the security of the access-restricted films is not particularly sensitive,
 
 Hashing provides another important function for the film archive, and that's a form of security for the links to the video files and other resources kept in our storage bucket. There are three primary goals that cryptographic protocols set out to achieve:
 
-**Authentication:** We want to be confident that messages come from who they claim to be from.
-**Integrity:** We want to ensure that messages have not been altered in transit.
+**Authentication:** We want to be confident that messages come from who they claim to be from.\
+**Integrity:** We want to ensure that messages have not been altered in transit.\
 **Confidentiality:** We want to ensure that messages can only be read by their intended recipient.
 
 In the case of generating links to our video files (remember they are stored in our storage bucket, and accessed through our CDN at `cdn.buzzstudios.org`), we're only interested in the first two. Obviously, links to video files can't be kept secret, and they don't need to be. What we want to be sure of is that the CDN will only grant access to files that `request-film` has authorized. Thus, we look to achieve authentication (the authorization truly came from `request-film`) and integrity (only the specific files that `request-film` authorized should be accessible, and changing the link to a different file won't work).
@@ -148,7 +148,7 @@ Say that I saw that `request-film` generated the link above, but that I really w
 
 The CDN will receive this request, and it will first save the signature and strip it off the URL. 
 
-`https://cdn.buzzstudios.org/TachyonDeliverance.mp4?Expires=123456789&KeyName=july2023`
+`https://cdn.buzzstudios.org/TachyonDeliverance.mp4?Expires=123456789&KeyName=july2023`\
 `Signature: a1b2c3d4e5f6g7h8`
 
 Before allowing access to the film, the CDN will take the `july2023` key (which has been shared with it in advance) and use it to take the hash of the signature-less URL. Since the same hash input with the same key should produce the same value, this will tell us if the link is valid or not. However, since I've changed the URL, the result will be completely different.
