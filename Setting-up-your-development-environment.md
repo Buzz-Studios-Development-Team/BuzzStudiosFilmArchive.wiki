@@ -104,5 +104,19 @@ In all likelihood, you won't have any port conflicts with port 3000, but in the 
 You can now navigate to `localhost:3000` to view the website, and any of the same URL suffixes (such as admin or film IDs) will work as normal.
 
 # Deploying to Firebase
+If you're the archive supervisor and a new change to the master branch has been tested and approved, you'll need to first make sure you have the latest version of the project in your local repository using the following:
 
+```
+git checkout master
+git pull origin master
+```
+
+After this, the process of deploying to Firebase is straightforward. First, make sure that `REACT_APP_USE_SANDBOX` is set to false. Then, run the following two commands:
+
+```
+npm run build
+firebase deploy
+```
+
+Your changes will then be copied to the project, and the Firebase CLI will indicate that the changes are now live.
 
