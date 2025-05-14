@@ -16,3 +16,9 @@ Some examples of logs that will appear in the history include:
 * Modifications made to existing documents and the specific changes that were published
 
 Each log also contains a record of whether the action was successful, and if it failed, what the reported reason was.
+
+## Google Pub/Sub
+As discussed in the Firebase overview, Pub/Sub allows for the creation of topics to which applications can publish messages, as well as subscriptions that will receive these messages and communicate them with other services. If you visit the Google Cloud Pub/Sub window, you'll see three important tabs.
+
+### Topics
+
