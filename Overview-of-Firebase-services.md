@@ -36,8 +36,6 @@ Pub/Sub stands not for Publix submarine sandwich, but for publish/subscribe. It'
 
 The use case we have employed Pub/Sub for is audit logging. Since a small group of different people will be making edits of varying significance to the content of the website, we would like to keep a detailed record of what contributions have been made by which people and when. Furthermore, logging any internal errors that come up will allow us to troubleshoot more easily.
 
-If you visit the Pub/Sub page on the Google Cloud console, you'll see three tabs that are relevant to us: Topics, Subscriptions, and Schemas. We'll talk about this in more detail on a separate page.
-
 ## BigQuery
 BigQuery is a relational database service provided by Google Cloud that is especially suited toward large-scale data processing. We're not quite using it for that purpose, though the potential remains for large-scale data ingestion if it were ever necessary. Recall that relational databases, as opposed to non-relational databases such as Firestore, have much more rigid schemas and require the use of a querying language such as SQL.
 
