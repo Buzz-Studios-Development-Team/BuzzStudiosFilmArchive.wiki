@@ -31,6 +31,18 @@ Under the umbrella of Network Services, Google Cloud also offers the opportunity
 
 Settings for the Cloud CDN can be managed under the Network Services tab, and its IP address can be found under "Load balancing." This IP address has been configured in DNS to be associated with the subdomain `cdn.buzzstudios.org`. Visiting this URL is not particularly useful, as you will not have the proper permissions on your own to access any content. The authentication process will be described in more detail on a separate page. Any time that the website loads a film file, a thumbnail, a script, etc, it is accessed through the CDN and not from the storage bucket itself.
 
+## Pub/Sub
+Pub/Sub stands not for Publix submarine sandwich, but for publish/subscribe. It's a method of communication between services where we have defined specific *topics*, and we can configure our services to *publish* messages to these topics. Separately from this, we create *subscriptions*, where these messages are downloaded from the topic and processed in whatever manner we choose.
+
+The use case we have employed Pub/Sub for is audit logging. Since a small group of different people will be making edits of varying significance to the content of the website, we would like to keep a detailed record of what contributions have been made by which people and when. Furthermore, logging any internal errors that come up will allow us to troubleshoot more easily.
+
+If you visit the Pub/Sub page on the Google Cloud console, you'll see three tabs that are relevant to us: Topics, Subscriptions, and Schemas. We'll talk about this in more detail on a separate page.
+
+## BigQuery
+BigQuery is a relational database service provided by Google Cloud that is especially suited toward large-scale data processing. We're not quite using it for that purpose, though the potential remains for large-scale data ingestion if it were ever necessary. Recall that relational databases, as opposed to non-relational databases such as Firestore, have much more rigid schemas and require the use of a querying language such as SQL.
+
+We've created a single BigQuery database with a single table, and this is where all of our audit logs live. More on that on a separate page.
+
 # Security rules
 Security rules are a vital and unique element of the Google Firebase ecosystem. Unlike many other cloud services, Firebase's API keys are not considered to be confidential. They are stored in a `.env` file that is shared locally among contributors and passed into database access requests directly in JavaScript. This is considered safe because access control for Firebase services is instead presented in the form of security rules, which can be configured in graphical user interfaces on the Firebase service websites.
 
