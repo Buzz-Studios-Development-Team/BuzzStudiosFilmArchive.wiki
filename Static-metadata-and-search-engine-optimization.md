@@ -351,6 +351,7 @@ Now, if you visit a film page like `films.buzzstudios.org/` and click "View Page
   </body>
 </html>
 ```
+</details>
 
 The mere fact that this information is now so easily accessed is massively beneficial for us. Before, all of this information only lived in Firestore, and bots would not normally be able to access it.
 
@@ -391,3 +392,18 @@ When the static pages are generated, a new `<url>` tag is created for each one. 
    </url>
 </urlset>
 ```
+
+Using the sitemap and sitemap-video namespaces developed by Google, we've created a file compliant with the Sitemap standards. All films have their locations listed, plus their date of last modification, and publicly-released films include additional information that helps inform bots that a video lives on that page, including a content location to prove the existence of each video.
+
+In the `robots.txt` file, we provide a helpful hint for these bots to find our sitemap file.
+
+```
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Disallow:
+Sitemap: https://storage.googleapis.com/buzz-studios-7f814.appspot.com/static_pages/site_map.xml
+```
+
+This link is the permanent link of the sitemap file in Google Cloud Storage, though we could also use the `films.buzzstudios.org/site_map.xml` endpoint if we wanted to.
+
+Now, any bot visiting our website can find this link, visit the Sitemap, index every page listed there, and find detailed video/movie information on each one. Once enough web crawlers have reached these pages, individual films will start to become accessible from Google searches!
